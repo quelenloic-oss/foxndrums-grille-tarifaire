@@ -989,7 +989,10 @@
     status.textContent = enabled ? "Clique sur un texte pour le modifier" : "Mode consultation";
   });
   save.addEventListener("click", saveEdits);
-  print.addEventListener("click", () => window.print());
+  print.addEventListener("click", () => {
+    alert("Le bouton Exporter en PDF fonctionne !");
+    window.print();
+});
 
   // Affichage facultatif de chaque bloc. Les préférences sont mémorisées.
   const visibilityKey = "foxndrums_tariff_visibility_v1";
