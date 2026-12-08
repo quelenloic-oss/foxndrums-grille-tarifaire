@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9873f">
+  <meta name="description" content="Application Fox’n Drums — grille tarifaire personnalisable et export PDF.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Fox’n Drums — Grille Tarifaire</title>
+<style>
+  :root{
+    --orange:#e9873f;
+    --orange-dark:#cf7130;
+    --ink:#29282a;
+    --muted:#77716d;
+    --peach:#fff0e5;
+    --paper:#fffaf6;
+    --line:#f1c6a8;
+    --bg:#f4f1ee;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:Arial, Helvetica, sans-serif;
+    line-height:1.45;
+  }
+  .page{
+    width:min(100%, 1080px);
+    margin:0 auto;
+    padding:clamp(16px,3vw,34px);
+  }
+  header{
+    padding:8px 0 20px;
+    border-bottom:3px solid var(--orange);
+    margin-bottom:24px;
+  }
+  .brand{
+    color:var(--muted);
+    font-size:.78rem;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .heading{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:18px;
+    margin-top:10px;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(2.2rem,5.5vw,3.5rem);
+    line-height:.98;
+    letter-spacing:-.05em;
+  }
+  .promo-banner{
+    background:var(--peach);
+    border:2px solid #efa875;
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+    box-shadow:0 2px 8px rgba(80,48,25,.04);
+  }
+  .promo-heading{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+  }
+  .promo-offer-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:11px 14px;
+    background:rgba(255,250,246,.88);
+    border:1px solid #f3d2bd;
+    border-radius:11px;
+    min-width:0;
+  }
+  .promo-detail-box{
+    display:flex;
+    align-items:center;
+    min-width:0;
+  }
+  .promo-badge{
+    background:var(--orange);
+    color:white;
+    font-weight:700;
+    text-transform:uppercase;
+    padding:7px 16px;
+    border-radius:999px;
+    font-size:.92rem;
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .promo-text{
+    font-size:.94rem;
+    color:var(--ink);
+    flex:1 1 340px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .promo-detail{
+    font-size:.82rem;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .promo-bonus-box{
+    margin-top:0;
+    padding:10px 12px;
+    background:rgba(255,250,246,.65);
+    border:1px dashed #efa875;
+    border-radius:10px;
+    font-size:.88rem;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:0 8px;
+  }
+  .promo-single-line{
+    font-size:clamp(.74rem, 2.8vw, .84rem);
+    white-space:nowrap;
+  }
+  .orange-accent{
+    font-weight:700;
+    color:var(--orange-dark);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:18px;
+    align-items:start;
+  }
+  .panel{
+    min-width:0;
+    background:var(--peach);
+    border:2px solid #efa875;
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:0 2px 8px rgba(80,48,25,.04);
+  }
+  .panel.wide{grid-column:1 / -1}
+  .panel-header{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .panel-title{
+    display:inline-flex;
+    align-items:center;
+    min-height:40px;
+    margin:0;
+    padding:8px 18px;
+    border-radius:999px;
+    background:var(--orange);
+    color:white;
+    font-size:.95rem;
+    font-weight:700;
+    text-transform:uppercase;
+  }
+  .panel-title-two-lines{
+    border-radius:20px;
+    line-height:1.25;
+    padding:8px 18px;
+  }
+  .title-sub{
+    display:block;
+    font-size:.82rem;
+    font-weight:700;
+    opacity:.95;
+  }
+  .panel.dark .panel-title{background:var(--orange)}
+  .recommended-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:5px 12px;
+    border-radius:999px;
+    background:var(--ink);
+    color:white;
+    font-size:.78rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .duration-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:5px 12px;
+    border-radius:999px;
+    background:rgba(41,40,42,.1);
+    color:var(--ink);
+    font-size:.78rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+  .header-pills{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+  }
+  /* Alignement des pastilles d’en-tête sur le bord droit des tarifs */
+  .panel-header > .duration-pill{
+    margin-right:12px;
+  }
+  .formula-two .header-pills{
+    gap:29px;
+    margin-right:12px;
+  }
+  .rows{display:grid;gap:8px}
+  .price-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:11px 14px;
+    background:rgba(255,250,246,.88);
+    border:1px solid #f3d2bd;
+    border-radius:11px;
+    min-width:0;
+  }
+  .offer-info{
+    display:grid;
+    grid-template-columns:153px 76px;
+    align-items:center;
+    column-gap:0;
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .label{
+    color:var(--orange-dark);
+    font-weight:700;
+    font-size:.9rem;
+    text-transform:uppercase;
+    letter-spacing:.01em;
+  }
+  .panel.dark .label{color:var(--orange-dark)}
+  .total-sub{
+    font-size:.82rem;
+    color:var(--muted);
+    font-weight:600;
+    text-align:right;
+    white-space:nowrap;
+    margin-left:0;
+    width:100%;
+  }
+  .total-sub.pack-total{
+    display:grid;
+    grid-template-columns:auto 40px;
+    align-items:center;
+    justify-content:stretch;
+    column-gap:4px;
+    width:76px;
+  }
+  .pack-total .total-prefix{white-space:nowrap}
+  .pack-total .total-amount{
+    text-align:right;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .mini-orange-pill{
+    display:inline-flex;
+    align-items:center;
+    align-self:flex-start;
+    margin-top:3px;
+    padding:3px 10px;
+    border-radius:999px;
+    background:var(--orange);
+    color:white;
+    font-size:.73rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.02em;
+    line-height:1.25;
+  }
+  .price-right{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:10px;
+    flex-shrink:0;
+  }
+  .price-right .mini-orange-pill{
+    align-self:center;
+    margin-top:0;
+    white-space:nowrap;
+  }
+  .hourly-highlight{
+    display:inline-flex;
+    align-items:baseline;
+    gap:3px;
+    background:#fde2ce;
+    color:var(--orange-dark);
+    font-weight:700;
+    padding:5px 13px;
+    border-radius:999px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .hourly-highlight .num{
+    font-size:1.15rem;
+    color:var(--ink);
+  }
+  .hourly-highlight .unit{
+    font-size:.82rem;
+    color:var(--orange-dark);
+  }
+  .panel.dark .hourly-highlight{
+    background:#e6e1dc;
+  }
+  .panel.dark .hourly-highlight .unit{
+    color:var(--ink);
+  }
+  .desc-box{
+    margin-top:12px;
+    padding:10px 12px;
+    background:rgba(255,250,246,.65);
+    border:1px dashed #efa875;
+    border-radius:10px;
+    font-size:.88rem;
+    color:var(--muted);
+  }
+  .contact-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  .contact-item{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:8px;
+    padding:12px 16px;
+    background:var(--paper);
+    border:1px solid #f3d2bd;
+    border-radius:12px;
+    min-width:0;
+  }
+  .contact-item strong{
+    color:var(--orange-dark);
+    font-size:.85rem;
+    text-transform:uppercase;
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+  .contact-item span{
+    display:block;
+    flex:1 1 auto;
+    font-weight:700;
+    font-size:.98rem;
+    color:var(--ink);
+    text-align:left;
+    white-space:nowrap;
+    min-width:0;
+  }
+  footer{
+    padding:18px 2px 4px;
+    color:var(--muted);
+    font-size:.78rem;
+    text-align:center;
+  }
+  @media(max-width:760px){
+    .heading{align-items:flex-start;flex-direction:column;gap:6px}
+    .grid{grid-template-columns:1fr;gap:14px}
+    .panel.wide{grid-column:auto}
+    .panel{padding:15px}
+    .contact-grid{grid-template-columns:1fr}
+    .promo-banner{padding:15px}
+    .promo-offer-row{align-items:flex-start}
+    .promo-detail{font-size:.8rem}
+    .promo-bonus-box{line-height:1.55}
+    .offer-info{grid-template-columns:153px 76px;align-items:center;column-gap:0}
+    .total-sub{text-align:right;margin-left:0;white-space:nowrap;width:100%}
+    .total-sub.pack-total{width:76px;grid-template-columns:auto 40px}
+    .pack-total .total-amount{white-space:nowrap}
+  }
+</style>
+
+<style id="foxndrums-a4-print">
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body {
+      width: 210mm !important;
+      height: 297mm !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      color: #29282a !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      overflow: hidden !important;
+    }
+    .editor-toolbar { display: none !important; }
+
+    /* Fit the full reference composition on one A4 sheet.
+       Width is compensated for zoom so the printed content keeps its intended width. */
+    main.page {
+      box-sizing: border-box !important;
+      width: 269.23mm !important;
+      max-width: none !important;
+      margin: 8mm 0 0 26.92mm !important;
+      padding: 0 !important;
+      zoom: .65 !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    /* Impression A4 : toutes les formules, y compris la formule 4 VOD. */
+    .print-hidden-vod {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+
+    header {
+      padding: 4px 0 12px !important;
+      margin: 0 0 14px !important;
+      border-bottom: 2px solid #e9873f !important;
+    }
+    .brand { color: #77716d !important; }
+    h1 { color: #29282a !important; }
+
+    .promo-banner, .panel {
+      background: #fff0e5 !important;
+      border: 1.5px solid #efa875 !important;
+      border-radius: 18px !important;
+      box-shadow: none !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .promo-banner {
+      padding: 14px !important;
+      margin: 0 0 6px !important;
+      gap: 8px !important;
+    }
+    .promo-badge, .panel-title {
+      background: #e9873f !important;
+      color: #fff !important;
+    }
+    .promo-badge { padding: 7px 16px !important; }
+
+    .grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 6px !important;
+      align-items: start !important;
+    }
+    .panel, .panel.wide {
+      grid-column: auto !important;
+      padding: 14px !important;
+      margin: 0 !important;
+    }
+    .panel-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: nowrap !important;
+      margin-bottom: 10px !important;
+      gap: 8px !important;
+    }
+    .panel-title {
+      min-height: 0 !important;
+      padding: 8px 14px !important;
+      border-radius: 999px !important;
+      white-space: nowrap !important;
+    }
+    .duration-pill, .recommended-pill {
+      padding: 5px 11px !important;
+      white-space: nowrap !important;
+    }
+    .rows { display: grid !important; gap: 6px !important; }
+
+    .price-row, .promo-offer-row, .contact-item {
+      background: #fffaf6 !important;
+      border: 1px solid #f1c6a8 !important;
+      border-radius: 11px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .price-row { padding: 8px 10px !important; }
+    .promo-offer-row { padding: 9px 11px !important; }
+    .promo-bonus-box, .desc-box {
+      background: rgba(255,250,246,.72) !important;
+      border: 1px dashed #efa875 !important;
+      border-radius: 10px !important;
+      padding: 8px 10px !important;
+      margin-top: 7px !important;
+    }
+    .hourly-highlight {
+      background: #ffe2cf !important;
+      border-radius: 999px !important;
+    }
+    .mini-orange-pill {
+      background: #e9873f !important;
+      color: #fff !important;
+    }
+    .recommended-pill {
+      background: #29282a !important;
+      color: #fff !important;
+    }
+    .contact-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    .contact-item {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 9px 11px !important;
+    }
+    footer {
+      padding: 10px 2px 0 !important;
+      color: #77716d !important;
+    }
+    [data-fnd-editable="1"] {
+      outline: none !important;
+      background: transparent !important;
+    }
+  }
+</style>
+
+
+<style id="foxndrums-print-orange-tabs">
+@media print {
+  html, body, * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body .promo-badge,
+  body .panel .panel-header .panel-title,
+  body .panel .panel-header h2.panel-title {
+    background-color: #e9873f !important;
+    background-image: linear-gradient(#e9873f, #e9873f) !important;
+    color: #ffffff !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 0 0 1000px #e9873f !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body .panel .panel-header .panel-title {
+    display: inline-flex !important;
+    align-items: center !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    padding: 8px 14px !important;
+  }
+  body .promo-badge {
+    display: inline-block !important;
+    padding: 7px 16px !important;
+  }
+}
+</style>
+
+
+<style id="foxndrums-print-gift-pills">
+@media print {
+  html, body, body * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  /* Badges cadeaux présents dans les lignes Pack 12H/24H/52H */
+  body span.mini-orange-pill,
+  body .price-right > span.mini-orange-pill,
+  body .price-row .mini-orange-pill {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    align-self: center !important;
+    background: #e9873f !important;
+    background-color: #e9873f !important;
+    background-image: linear-gradient(#e9873f, #e9873f) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 0 0 1000px #e9873f !important;
+    padding: 3px 10px !important;
+    margin: 0 !important;
+    font-size: .73rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    text-transform: uppercase !important;
+  }
+}
+</style>
+
+
+<style id="foxndrums-print-vod-visible">
+@media print {
+  .panel.print-hidden-vod {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: #fff0e5 !important;
+    border: 1.5px solid #efa875 !important;
+    border-radius: 18px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .panel.print-hidden-vod .panel-title {
+    background: #e9873f !important;
+    color: #fff !important;
+  }
+  .panel.print-hidden-vod .duration-pill {
+    display: inline-flex !important;
+    visibility: visible !important;
+  }
+  .panel.print-hidden-vod .price-row,
+  .panel.print-hidden-vod .desc-box {
+    display: flex !important;
+    visibility: visible !important;
+  }
+}
+</style>
+
+
+<style id="foxndrums-description-box-colors">
+/* Harmonise les encadrés descriptifs des formules 3 et 4 avec ceux des formules 1 et 2 */
+.panel.dark .desc-box,
+.panel.dark .desc-box * {
+  background-color: #fffaf6 !important;
+}
+.panel.dark .desc-box {
+  background: #fffaf6 !important;
+  color: #77716c !important;
+  border: 1px dashed #efa875 !important;
+  border-radius: 10px !important;
+}
+</style>
+
+
+<style id="foxndrums-print-grey-elements">
+@media print {
+  /* Capsules de durée : gris clair comme dans la version écran */
+  body .duration-pill {
+    background: #e6e1dc !important;
+    background-color: #e6e1dc !important;
+    color: #29282a !important;
+    border-radius: 999px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Pastille CONSEILLÉE : conserver le fond anthracite */
+  body .recommended-pill {
+    background: #29282a !important;
+    background-color: #29282a !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Capsules de tarifs grisées pour les formules 3 et 4 */
+  body .panel.dark .hourly-highlight {
+    background: #e6e1dc !important;
+    background-color: #e6e1dc !important;
+    color: #29282a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body .panel.dark .hourly-highlight .num,
+  body .panel.dark .hourly-highlight .unit {
+    color: #29282a !important;
+  }
+
+  /* Les encadrés descriptifs gardent leur fond pêche clair défini par la charte. */
+}
+</style>
+
+
+<style id="foxndrums-print-respect-visibility">
+/* Respecte les choix d'affichage à l'écran ET dans l'aperçu avant impression. */
+@media print {
+  main.page .section-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="editor-toolbar" id="editorToolbar">
+  <span class="editor-status" id="editorStatus">Mode consultation</span>
+  <label class="visibility-option"><input type="checkbox" id="showParcoursTest" checked> Afficher Parcours test</label>
+  <label class="visibility-option"><input type="checkbox" id="showFormula1" checked> Afficher Formule 1</label>
+  <label class="visibility-option"><input type="checkbox" id="showFormula2" checked> Afficher Formule 2</label>
+  <label class="visibility-option"><input type="checkbox" id="showFormula3" checked> Afficher Formule 3</label>
+  <label class="visibility-option"><input type="checkbox" id="showFormula4" checked> Afficher Formule 4</label>
+  <label class="visibility-option"><input type="checkbox" id="showContacts" checked> Afficher les contacts</label>
+  <button type="button" id="editToggle">✏️ Modifier les textes</button>
+  <button type="button" id="saveEdits">💾 Enregistrer</button>
+  <button type="button" id="printSheet">📄 Exporter en PDF</button>
+</div>
+<style>
+  .editor-toolbar{
+    position:sticky;top:10px;z-index:9999;display:flex;align-items:center;
+    justify-content:center;flex-wrap:wrap;gap:8px;margin:12px auto 18px;
+    font:600 13px/1.2 Arial,sans-serif;color:#333;
+  }
+  .editor-toolbar button{
+    border:1px solid #e6a174;background:#fff8f2;color:#58331f;
+    border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;
+  }
+  .editor-toolbar button:hover{background:#ffeadc}
+  .editor-status{font-weight:600;color:#777;margin-right:5px}
+  .visibility-option{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #f1c6a8;border-radius:999px;background:#fffaf6;color:#58331f;font:600 12px/1.2 Arial,sans-serif;cursor:pointer}
+  .visibility-option input{accent-color:#e9873f;margin:0}
+  .section-hidden{display:none!important}
+  body.editing [data-fnd-editable="1"]{
+    outline:1px dashed #e9873f;outline-offset:2px;border-radius:2px;
+    cursor:text;background:rgba(255,235,218,.22);
+  }
+  body.editing [data-fnd-editable="1"]:focus{
+    outline:2px solid #e9873f;background:#fff8f2;
+  }
+  @media print{
+    .editor-toolbar{display:none!important}
+    body.editing [data-fnd-editable="1"]{outline:none!important;background:transparent!important}
+  }
+</style>
+
+<main class="page">
+  <header>
+    <div class="brand">École de Batterie · Fox’n Drums</div>
+    <div class="heading">
+      <h1>Grille Tarifaire</h1>
+    </div>
+  </header>
+
+  <section class="promo-banner" id="parcoursTest">
+    <div class="promo-heading">
+      <span class="promo-badge">Parcours test</span>
+    </div>
+    <div class="promo-offer-row">
+      <div class="promo-detail-box">
+        <span class="promo-detail">Présentation, analyse de vos besoins, découverte de la méthode &amp; premiers exercices</span>
+      </div>
+      <div class="hourly-highlight"><span class="num">15 €</span><span class="unit">/ 45 min</span></div>
+    </div>
+    <div class="promo-bonus-box">
+      Inclus : <span class="orange-accent">🎁 OFFERT !</span>
+      <span class="promo-single-line">Débloqué dans le cadre d’un pack <strong>12H | 24H | 52H</strong></span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" id="formula1">
+      <div class="panel-header">
+        <h2 class="panel-title">Formule 1 · Cours individuel</h2>
+        <span class="duration-pill">1h / cours</span>
+      </div>
+      <div class="rows">
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">À l’unité</span>
+            <span class="total-sub">Séance individuelle</span>
+          </div>
+          <div class="hourly-highlight"><span class="num">45 €</span><span class="unit">/ l’heure</span></div>
+        </div>
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Pack 8h</span>
+            <span class="total-sub pack-total"><span class="total-prefix">Total :</span><span class="total-amount">299 €</span></span>
+          </div>
+          <div class="hourly-highlight"><span class="num">37 €</span><span class="unit">/ l’heure</span></div>
+        </div>
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Pack 12h</span>
+            <span class="total-sub pack-total"><span class="total-prefix">Total :</span><span class="total-amount">399 €</span></span>
+          </div>
+          <div class="price-right">
+            <span class="mini-orange-pill">🎁 OFFERT !</span>
+            <div class="hourly-highlight"><span class="num">33 €</span><span class="unit">/ l’heure</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="desc-box">
+        Inclus : <span class="orange-accent">Espace privé, support pédagogique et recommandations individuelles personnalisées du professeur</span>
+      </div>
+    </section>
+
+    <section class="panel formula-two" id="formula2">
+      <div class="panel-header">
+        <h2 class="panel-title">Formule 2 · Cours collectif</h2>
+        <div class="header-pills">
+          <span class="recommended-pill">Conseillée</span>
+          <span class="duration-pill">1h / cours</span>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">À l’unité</span>
+            <span class="total-sub">1 séance en F2</span>
+          </div>
+          <div class="hourly-highlight"><span class="num">35 €</span><span class="unit">/ l’heure</span></div>
+        </div>
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Pack 8h</span>
+            <span class="total-sub pack-total"><span class="total-prefix">Total :</span><span class="total-amount">239 €</span></span>
+          </div>
+          <div class="hourly-highlight"><span class="num">30 €</span><span class="unit">/ l’heure</span></div>
+        </div>
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Pack 12h</span>
+            <span class="total-sub pack-total"><span class="total-prefix">Total :</span><span class="total-amount">339 €</span></span>
+          </div>
+          <div class="price-right">
+            <span class="mini-orange-pill">🎁 OFFERT !</span>
+            <div class="hourly-highlight"><span class="num">28 €</span><span class="unit">/ l’heure</span></div>
+          </div>
+        </div>
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Pack 24h</span>
+            <span class="total-sub pack-total"><span class="total-prefix">Total :</span><span class="total-amount">599 €</span></span>
+          </div>
+          <div class="price-right">
+            <span class="mini-orange-pill">🎁 OFFERT !</span>
+            <div class="hourly-highlight"><span class="num">25 €</span><span class="unit">/ l’heure</span></div>
+          </div>
+        </div>
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Pack 52H</span>
+            <span class="total-sub pack-total"><span class="total-prefix">Total :</span><span class="total-amount">1 144 €</span></span>
+          </div>
+          <div class="price-right">
+            <span class="mini-orange-pill">🎁 OFFERT !</span>
+            <div class="hourly-highlight"><span class="num">22 €</span><span class="unit">/ l’heure</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="desc-box">
+        Inclus : <span class="orange-accent">Espace privé, support pédagogique et recommandations personnalisées du professeur</span>
+      </div>
+    </section>
+
+    <section class="panel dark" id="formula3">
+      <div class="panel-header">
+        <h2 class="panel-title">Formule 3 · Masterclass</h2>
+        <span class="duration-pill">2h / cours</span>
+      </div>
+      <div class="rows">
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Masterclass</span>
+            <span class="total-sub">30 € / session</span>
+          </div>
+          <div class="hourly-highlight"><span class="num">15 €</span><span class="unit">/ l’heure</span></div>
+        </div>
+      </div>
+      <div class="desc-box">
+        Minimum 8 participants Thématiques spécifiques (ex : double pédale, technique de caisse claire, accordage, rudiments).
+      </div>
+    </section>
+
+    <section class="panel dark print-hidden-vod" id="formula4">
+      <div class="panel-header">
+        <h2 class="panel-title">Formule 4 · Cours en ligne (VOD)</h2>
+        <span class="duration-pill">Cours enregistrés sans suivis</span>
+      </div>
+      <div class="rows">
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Abonnement mensuel</span>
+            <span class="total-sub">Sans engagement</span>
+          </div>
+          <div class="hourly-highlight"><span class="num">19,90 €</span><span class="unit">/ mois</span></div>
+        </div>
+        <div class="price-row">
+          <div class="offer-info">
+            <span class="label">Abonnement annuel</span>
+            <span class="total-sub">+ de 2 mois offerts</span>
+          </div>
+          <div class="hourly-highlight"><span class="num">199 €</span><span class="unit">/ an</span></div>
+        </div>
+      </div>
+      <div class="desc-box">
+        Accès illimité aux cours pré-enregistrés (avec abonnement)
+      </div>
+    </section>
+
+    <section class="panel wide" id="contactSection">
+      <div class="panel-header">
+        <h2 class="panel-title">Pour toutes autres questions</h2>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-item">
+          <strong>Email</strong>
+          <span>foxndrums@gmail.com</span>
+        </div>
+        <div class="contact-item">
+          <strong>Téléphone</strong>
+          <span>06.75.71.78.56</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>FOX’N DRUMS · GRILLE TARIFAIRE</footer>
+</main>
+
+<script>
+(() => {
+  const storageKey = "foxndrums_tariff_text_edits_v1";
+  const toolbar = document.getElementById("editorToolbar");
+  const status = document.getElementById("editorStatus");
+  const toggle = document.getElementById("editToggle");
+  const save = document.getElementById("saveEdits");
+  const print = document.getElementById("printSheet");
+
+  // Mark only text-bearing leaf elements so editing text never changes the layout structure.
+  const excluded = new Set(["SCRIPT","STYLE","BUTTON","INPUT","TEXTAREA","SELECT","OPTION"]);
+  document.querySelectorAll("body *").forEach(el => {
+    if (toolbar.contains(el) || excluded.has(el.tagName)) return;
+    if (el.children.length === 0 && el.textContent.trim()) {
+      el.setAttribute("data-fnd-editable","1");
+      el.setAttribute("contenteditable","false");
+      el.setAttribute("spellcheck","false");
+    }
+  });
+
+  function getEditable() {
+    return [...document.querySelectorAll('[data-fnd-editable="1"]')];
+  }
+  function saveEdits() {
+    const values = getEditable().map(el => el.innerHTML);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(values));
+      status.textContent = "Modifications enregistrées sur cet appareil";
+      status.style.color = "#39804b";
+    } catch (e) {
+      status.textContent = "Enregistrement impossible dans ce navigateur";
+      status.style.color = "#b33";
+    }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (Array.isArray(saved)) {
+      getEditable().forEach((el,i) => { if (typeof saved[i] === "string") el.innerHTML = saved[i]; });
+      status.textContent = "Dernières modifications restaurées";
+    }
+  } catch(e) {}
+
+  toggle.addEventListener("click", () => {
+    const enabled = !document.body.classList.contains("editing");
+    document.body.classList.toggle("editing", enabled);
+    getEditable().forEach(el => el.contentEditable = enabled ? "true" : "false");
+    toggle.textContent = enabled ? "✓ Terminer la modification" : "✏️ Modifier les textes";
+    status.textContent = enabled ? "Clique sur un texte pour le modifier" : "Mode consultation";
+  });
+  save.addEventListener("click", saveEdits);
+  print.addEventListener("click", () => window.print());
+
+  // Affichage facultatif de chaque bloc. Les préférences sont mémorisées.
+  const visibilityKey = "foxndrums_tariff_visibility_v1";
+  const visibilityControls = [
+    { checkbox: document.getElementById("showParcoursTest"), section: document.getElementById("parcoursTest"), key: "parcoursTest" },
+    { checkbox: document.getElementById("showFormula1"), section: document.getElementById("formula1"), key: "formula1" },
+    { checkbox: document.getElementById("showFormula2"), section: document.getElementById("formula2"), key: "formula2" },
+    { checkbox: document.getElementById("showFormula3"), section: document.getElementById("formula3"), key: "formula3" },
+    { checkbox: document.getElementById("showFormula4"), section: document.getElementById("formula4"), key: "formula4" },
+    { checkbox: document.getElementById("showContacts"), section: document.getElementById("contactSection"), key: "contacts" }
+  ];
+  let visibility = {};
+  try { visibility = JSON.parse(localStorage.getItem(visibilityKey) || "{}"); } catch (e) {}
+  visibilityControls.forEach(item => {
+    const visible = visibility[item.key] !== false;
+    item.checkbox.checked = visible;
+    item.section.classList.toggle("section-hidden", !visible);
+    item.checkbox.addEventListener("change", () => {
+      item.section.classList.toggle("section-hidden", !item.checkbox.checked);
+      visibility[item.key] = item.checkbox.checked;
+      try { localStorage.setItem(visibilityKey, JSON.stringify(visibility)); } catch (e) {}
+    });
+  });
+
+  window.addEventListener("beforeprint", () => document.body.classList.remove("editing"));
+})();
+</script>
+
+
+<script>
+  // Installation hors ligne après le premier chargement depuis une adresse HTTPS.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
